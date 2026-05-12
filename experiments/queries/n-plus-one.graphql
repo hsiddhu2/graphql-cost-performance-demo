@@ -1,0 +1,33 @@
+# THE MONEY QUERY: Demonstrates N+1 at full depth
+# Slide stat: 100 patrons = 701 DDB calls (naive) vs 4 DDB calls (DataLoader)
+#
+# Resolver chain:
+#   patrons (1 scan)
+#     -> loans per patron (100 queries)
+#       -> book per loan (300 gets)
+#         -> author per book (300 gets)
+#
+# Total naive: 1 + 100 + 300 + 300 = 701 DDB calls
+# Total DataLoader: 1 + 1 + 1 + 1 = 4 DDB calls
+
+query NaivePatronLoanChain {
+  patrons {
+    id
+    name
+    loans {
+      id
+      dueDate
+      isOverdue
+      book {
+        id
+        title
+        availableCopies
+        author {
+          id
+          name
+          nationality
+        }
+      }
+    }
+  }
+}

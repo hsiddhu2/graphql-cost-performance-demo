@@ -1,0 +1,79 @@
+type Query {
+  # Entry points - each becomes a resolver chain
+  patrons: [Patron!]!
+  patron(id: ID!): Patron
+  books: [Book!]!
+  book(id: ID!): Book
+  authors: [Author!]!
+  author(id: ID!): Author
+  sections: [Section!]!
+  loans: [Loan!]!
+  # Aggregate - useful for dashboard / over-fetch demo
+  libraryStats: LibraryStats!
+}
+
+type LibraryStats {
+  totalBooks: Int!
+  totalPatrons: Int!
+  totalLoans: Int!
+  overdueLoans: Int!
+  popularBooks: [Book!]!
+}
+
+type Section {
+  id: ID!
+  name: String!
+  genre: String!
+  books: [Book!]!
+}
+
+type Author {
+  id: ID!
+  name: String!
+  nationality: String!
+  birthYear: Int!
+  biography: String!
+  books: [Book!]!   # <-- fan-out: one author -> many books
+}
+
+type Book {
+  id: ID!
+  title: String!
+  isbn: String!
+  publishedYear: Int!
+  description: String!
+  availableCopies: Int!
+  totalCopies: Int!
+  author: Author!       # <-- N+1 trigger: each book fetches author
+  section: Section!     # <-- N+1 trigger: each book fetches section
+  loans: [Loan!]!       # <-- fan-out
+  reviews: [Review!]!   # <-- fan-out
+}
+
+type Patron {
+  id: ID!
+  name: String!
+  email: String!
+  memberSince: String!
+  loans: [Loan!]!       # <-- N+1 trigger: each patron fetches loans
+  reviews: [Review!]!   # <-- N+1 trigger
+}
+
+type Loan {
+  id: ID!
+  borrowedAt: String!
+  dueDate: String!
+  returnedAt: String
+  isOverdue: Boolean!
+  book: Book!           # <-- N+1 trigger: each loan fetches book
+  patron: Patron!       # <-- circular reference: depth bomb risk
+}
+
+type Review {
+  id: ID!
+  rating: Int!          # 1-5
+  comment: String!
+  createdAt: String!
+  book: Book!           # <-- N+1 trigger
+  patron: Patron!       # <-- N+1 trigger
+}

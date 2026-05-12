@@ -1,0 +1,46 @@
+# OVER-FETCH DEMO: Client requests everything, uses 2 fields
+# All these fields = full DDB item read = full RCU charge
+# DynamoDB charges per 4KB read unit regardless of fields returned
+
+query OverFetchBad {
+  books {
+    id
+    title
+    isbn           # not needed
+    publishedYear  # not needed
+    description    # not needed - often 500+ chars = extra RCU
+    availableCopies
+    totalCopies    # not needed
+    author {
+      id
+      name
+      nationality  # not needed
+      birthYear    # not needed
+      biography    # not needed - 200+ chars
+    }
+    section {
+      id
+      name
+      genre        # not needed
+    }
+  }
+}
+
+# MINIMAL QUERY: Same use case, only what UI needs
+# Identical DDB cost (item is still read fully) BUT:
+# - Network payload 80% smaller
+# - Lambda execution time shorter
+# - Client parsing faster
+query FetchOnlyWhatYouNeed {
+  books {
+    id
+    title
+    availableCopies
+    author {
+      name
+    }
+    section {
+      name
+    }
+  }
+}

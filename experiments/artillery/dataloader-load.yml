@@ -1,0 +1,27 @@
+config:
+  target: "{{ $processEnvironment.API_BASE_URL }}"
+  phases:
+    - duration: 30
+      arrivalRate: 1
+      name: "warmup"
+    - duration: 90
+      arrivalRate: 3
+      rampTo: 10
+      name: "ramp - compare vs naive in CloudWatch"
+    - duration: 60
+      arrivalRate: 10
+      name: "sustained load - see the difference"
+  http:
+    timeout: 35
+
+scenarios:
+  - name: "patron-loan-chain-dataloader"
+    flow:
+      - post:
+          url: "/dataloader"
+          headers:
+            Content-Type: "application/json"
+          json:
+            query: "{ patrons { id name loans { id dueDate isOverdue book { id title availableCopies author { id name nationality } } } } }"
+          expect:
+            - statusCode: 200

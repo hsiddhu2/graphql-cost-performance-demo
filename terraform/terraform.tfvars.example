@@ -1,0 +1,6 @@
+aws_region   = "us-east-1"
+environment  = "demo"
+project_name = "graphql-library"
+
+lambda_memory_mb   = 512
+lambda_timeout_sec = 30

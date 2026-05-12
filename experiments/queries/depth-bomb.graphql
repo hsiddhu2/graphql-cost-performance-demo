@@ -1,0 +1,28 @@
+# DEPTH BOMB: Circular reference exploit
+# Patron -> loans -> book -> loans -> book -> loans ... (infinite)
+# Without depth limit: Lambda runs until timeout (30s) = max billing
+# With depth limit (7): rejected in <1ms before ANY resolver fires
+
+query DepthBomb {
+  patrons {
+    name
+    loans {
+      book {
+        title
+        loans {
+          patron {
+            loans {
+              book {
+                loans {
+                  patron {
+                    name
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

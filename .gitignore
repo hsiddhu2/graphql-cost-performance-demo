@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.build/
+*.zip
+terraform.tfvars
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/tfplan
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+experiments/results/
+.env
+*.local
+.DS_Store
+.claude/
+archive/
