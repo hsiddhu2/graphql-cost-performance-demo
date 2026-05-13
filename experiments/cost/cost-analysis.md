@@ -93,5 +93,5 @@ The unbounded variant accepted queries 9 levels deep. Every request timed out at
 The optimized variant rejected the same query in <5 ms with a `QUERY_TOO_COMPLEX` error.
 54 invocations × 0.017 s × 0.5 GB = 0.46 GB-seconds = **$0.000008** — essentially free.
 
-**At scale:** 1 million depth-bomb requests to unbounded = $8,500 in Lambda compute alone, all wasted.
-Same to optimized = $0.07.
+**At scale:** 1 million depth-bomb requests to unbounded = ~$250 in Lambda compute alone, all wasted (1M × 30s × 0.5 GB × $0.0000166667/GB-s).
+Same load to optimized = ~$0.14 — 1,800× cheaper, with actual responses returned.
